@@ -1,7 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, ReactNode, useState } from "react";
-import { Chat, useChat } from "@ai-sdk/react";
+import { Chat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { MyUiMessage } from "@/app/api/chat/route";
 
@@ -10,6 +10,8 @@ interface ChatContextValue {
   clearChat: () => void;
   setOpenedDocumentId: (id: string | null) => void;
   openedDocumentId: string | null;
+  sidebarCollapsed: boolean;
+  setSidebarCollapsed: (collapsed: boolean) => void;
 }
 
 const ChatContext = createContext<ChatContextValue | undefined>(undefined);
@@ -26,24 +28,26 @@ function createChat() {
   });
 }
 
-export function ChatProvider({ children }: { children: ReactNode }) {
+export function ChatProvider({ children }: { readonly children: ReactNode }) {
   const [chat, setChat] = useState(() => createChat());
-
   const [openedDocumentId, setOpenedDocumentId] = useState<string | null>(null);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(false);
 
   const clearChat = () => {
     setChat(createChat());
   };
 
+  const contextValue = React.useMemo(() => ({
+    chat,
+    clearChat,
+    setOpenedDocumentId,
+    openedDocumentId,
+    sidebarCollapsed,
+    setSidebarCollapsed,
+  }), [chat, openedDocumentId, sidebarCollapsed]);
+
   return (
-    <ChatContext.Provider
-      value={{
-        chat,
-        clearChat,
-        setOpenedDocumentId,
-        openedDocumentId,
-      }}
-    >
+    <ChatContext.Provider value={contextValue}>
       {children}
     </ChatContext.Provider>
   );

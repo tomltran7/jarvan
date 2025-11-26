@@ -9,8 +9,14 @@ import { AnimatePresence, motion } from "motion/react";
 import { Response } from "../ai-elements/response";
 
 export function DocumentPanel() {
-  const { openedDocumentId, chat, setOpenedDocumentId } =
+  const { openedDocumentId, chat, setOpenedDocumentId, setSidebarCollapsed } =
     useSharedChatContext();
+  // Collapse sidebar when document panel opens
+  useEffect(() => {
+    if (openedDocumentId) {
+      setSidebarCollapsed(true);
+    }
+  }, [openedDocumentId, setSidebarCollapsed]);
   const { messages, sendMessage } = useChat({
     chat,
   });
@@ -25,7 +31,7 @@ export function DocumentPanel() {
           p && p.type === "data-createDocument" && p.id === openedDocumentId
       );
 
-    const part = parts[parts.length - 1];
+  const part = parts.at(-1);
 
     if (!part) return null;
 
@@ -44,8 +50,8 @@ export function DocumentPanel() {
   const documentRef = useRef<HTMLDivElement>(null);
 
   const handleTextSelection = () => {
-    const selection = window.getSelection();
-    if (selection && selection.toString().trim() && documentRef.current) {
+  const selection = globalThis.getSelection();
+  if (selection?.toString().trim() && documentRef.current) {
       const range = selection.getRangeAt(0);
       const rect = range.getBoundingClientRect();
 
@@ -145,6 +151,7 @@ export function DocumentPanel() {
                 ref={documentRef}
                 onMouseUp={handleTextSelection}
                 className="text-[#e5e5e5] leading-relaxed space-y-4  text-base select-text"
+                role="region"
               >
                 {openedDocPart?.data.content ? (
                   <Response className="">{openedDocPart.data.content}</Response>

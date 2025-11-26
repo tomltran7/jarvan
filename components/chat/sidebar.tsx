@@ -1,13 +1,14 @@
 "use client";
-
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { MenuIcon, PlusIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
-export function Sidebar() {
-  const [collapsed, setCollapsed] = useState(true);
+interface SidebarProps {
+  readonly collapsed: boolean;
+  readonly setCollapsed: (collapsed: boolean) => void;
+}
 
+export function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
   return (
     <div
       className={`bg-[#202123] border-r border-[#3a3a3a] transition-all duration-300 ${
